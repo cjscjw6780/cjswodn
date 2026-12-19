@@ -71,8 +71,8 @@ export async function onRequestPost({request, env}) {
         ...(attempt?{}:{response_format:{type:"json_schema",json_schema:schema}})});
       const raw=result?.response??result;
       const obj=객체로(raw?.choices?.[0]?.message?.content??raw);
-      if(wanted.every(k=>valid(obj?.[k]))){
-        const patch=Object.fromEntries(wanted.map(k=>[k,obj[k].trim()]));
+      if(wanted.every(k=>valid(obj?.[k]) && /[^\s:：]/.test(obj[k]))){
+        const patch=Object.fromEntries(wanted.map(k=>[k,obj[k].trim().replace(/^[:：]\s*/, "")]));
         return reply("답","",{patch,times});
       }
     }catch{}
