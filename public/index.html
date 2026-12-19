@@ -3,108 +3,156 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>남을 위한 AI</title>
+<title>수학 수업 준비 도우미</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  :root{
-    --bg:#0B0B0C; --fg:#fff; --dim:#8A8D93; --blue:#1A46F0;
-    --line:#2A2C30; --panel:#16171A;
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; background:var(--bg); color:var(--fg);
-    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:720px; margin:0 auto; padding:72px 20px 96px}
-  h1{font-size:44px; line-height:1.18; letter-spacing:-1.4px; font-weight:800; margin:0 0 14px}
-  .desc{color:var(--dim); font-size:17px; line-height:1.65; margin:0 0 40px}
-  label{display:block; font-size:13px; font-weight:700; letter-spacing:2px; color:#5E6066; margin-bottom:10px}
-  textarea{
-    width:100%; min-height:130px; resize:vertical; padding:16px;
-    background:var(--panel); color:var(--fg); border:1px solid var(--line);
-    border-radius:6px; font:inherit; font-size:16px; line-height:1.6;
-  }
-  textarea:focus{outline:none; border-color:var(--blue)}
-  button{
-    margin-top:14px; padding:14px 28px; border:0; border-radius:6px;
-    background:var(--blue); color:#fff; font:inherit; font-size:16px; font-weight:700;
-    cursor:pointer;
-  }
-  button:disabled{opacity:.45; cursor:default}
-  #out{margin-top:40px}
-  .card{border-top:3px solid var(--line); padding-top:22px}
-  .card .tag{font-size:13px; font-weight:700; letter-spacing:2px; color:var(--dim); margin-bottom:12px}
-  .card .body{font-size:18px; line-height:1.75; white-space:pre-wrap}
-  .ask{border-top-color:var(--blue)}
-  .ask .tag{color:var(--blue)}
-  .err{border-top-color:#8A8D93}
-  .foot{margin-top:72px; padding-top:20px; border-top:1px solid var(--line);
-        color:#5E6066; font-size:13px; line-height:1.8}
-  @media (max-width:520px){ h1{font-size:34px} .wrap{padding:48px 18px 72px} }
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7fc;color:#182f4c;font:16px/1.55 Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:auto;padding:38px 28px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:0 6px 26px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,4vw,38px);letter-spacing:-.05em}
+h2{font-size:21px}h3{font-size:17px}
+.desc,small,footer,#status{color:#526781;font-size:14px}
+.desc{font-size:16px;margin-top:5px}
+.eyebrow{font-size:14px;font-weight:700;color:#245fc4;margin-bottom:6px}
+main{display:grid;grid-template-columns:1fr 1.12fr;gap:22px;align-items:start}
+form,section{min-width:0;padding:26px;background:white;border:1px solid #dce6f2;border-radius:20px;box-shadow:0 6px 22px #28497908}
+label{display:block;font-weight:650;font-size:15px;margin:15px 0 5px}
+input,textarea,select,button{font:inherit;border:1px solid #ccd8e6;border-radius:10px;color:inherit;padding:10px 12px;background:white;width:100%;min-width:0}
+textarea{display:block;resize:vertical}
+::placeholder{color:#728197;font-size:14px}
+button{cursor:pointer;width:auto;font-weight:650;font-size:14px;color:#225bbf;background:#edf4ff;border-color:transparent;padding:8px 12px}
+button:hover{filter:brightness(.96)}button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #82b8ff;outline-offset:2px}
+.pair{display:grid;grid-template-columns:110px 1fr;gap:14px}
+#go{width:100%;background:#235fce;color:white;padding:13px;margin-top:18px;font-size:17px}
+#question:not(:empty),#status:not(:empty){background:#fff5df;color:#76420d;padding:12px;border-radius:10px;margin-top:12px}
+[aria-invalid=true]{border-color:#c26712}
+#empty{margin-top:22px;padding:22px;border-radius:14px;background:#f5f9ff}
+#empty p{margin-top:7px;color:#48617e;font-size:15px}
+article{margin-top:18px;padding-top:18px;border-top:1px solid #e2eaf4}
+article p{white-space:pre-wrap;margin:9px 0;line-height:1.7}
+article small,#total{color:#086758;background:#e0f6ef;border-radius:8px;padding:4px 8px;font-weight:600}
+details{margin-top:12px}summary{cursor:pointer;color:#245abd;font-size:14px;font-weight:650}
+details textarea{margin:10px 0}
+footer{margin-top:18px;text-align:center}
+@media(max-width:820px){main{grid-template-columns:1fr}.wrap{padding:24px 13px}form,section{padding:18px}header svg{display:none}.pair{grid-template-columns:90px 1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="title">준비 중</h1>
-  <p class="desc" id="desc"></p>
-
-  <label for="q">무엇이 필요한가요</label>
-  <textarea id="q" placeholder=""></textarea>
-  <button id="go">물어보기</button>
-
-  <div id="out"></div>
-
-  <div class="foot">
-    입력한 내용은 저장하지 않습니다. 답변을 만드는 데에만 쓰이고 바로 사라집니다.<br>
-    사람 이름, 연락처, 학번 같은 것은 적지 마세요.
-  </div>
+<header><div><div class="eyebrow">초등 수학  /  다음 차시 준비</div>
+<h1 id="title">수학 수업 준비 도우미</h1>
+<p class="desc" id="desc">지난 수업의 학생 반응을 바탕으로 보충 설명과 먼저 끝낸 학생의 활동을 함께 준비해요.</p></div>
+<svg aria-hidden="true" width="176" height="94" viewBox="0 0 176 94">
+<g transform="rotate(-10 49 49)" stroke="#f3f7fc" stroke-width="4">
+<circle cx="49" cy="49" r="42" fill="#b7d6ff"/><path fill="#326edd" d="M49 49V7A42 42 0 0 1 91 49Z"/><path d="M7 49H91M49 7V91"/></g>
+<path d="M92 79L130 14L168 79Z" fill="#60cfb7"/><circle cx="101" cy="17" r="10" fill="#ffbd50"/></svg>
+</header>
+<main>
+<form id="form" autocomplete="off" novalidate>
+<div class="row"><h2>수업 상황</h2><button type="button" id="sample">예시 채우기</button></div>
+<div class="pair"><div><label for="grade">학년</label><select id="grade"><option value="1" >1학년</option><option value="2" >2학년</option><option value="3" selected>3학년</option><option value="4" >4학년</option><option value="5" >5학년</option><option value="6" >6학년</option></select></div>
+<div><label for="unit">단원</label><input id="unit" maxlength="100" placeholder="예) 분수"></div></div>
+<label for="goal">학습 목표</label><input id="goal" maxlength="500" placeholder="예) 전체의 1/4을 설명할 수 있다">
+<label for="q">학생들이 어디에서 막혔나요?</label>
+<textarea id="q" rows="3" maxlength="500" placeholder="예) 크기가 다른 네 조각도 모두 1/4이라고 생각했어요."></textarea>
+<small>학생 이름이나 연락처 없이 오답이나 행동만 적어 주세요.</small>
+<div class="pair"><div><label for="time">시간(분)</label><input id="time" type="number" min="3" max="120" placeholder="15"></div>
+<div><label for="materials">준비물</label><input id="materials" maxlength="300" placeholder="예) 색종이, 연필 또는 없음"></div></div>
+<label for="note">추가 요청 <small>선택</small></label><input id="note" maxlength="500" placeholder="예) 먼저 끝낸 학생은 혼자 풀 수 있게 해 주세요">
+<div id="question" role="alert"></div>
+<button id="go">수업안 만들기</button>
+</form>
+<section id="result" tabindex="-1"><div class="row"><h2>다음 차시 수업안</h2><small id="total">미리보기</small></div>
+<div id="status" role="status"></div>
+<div id="empty"><h3>분수 수업 예시 · 15분</h3><p>전체를 똑같이 나누어야 하는 이유를 알아봅니다.</p>
+<article><h3>3분 · 함께 살펴보기</h3><p>크기가 다른 네 조각을 보여 주고 “어느 조각을 받아도 똑같을까?”라고 물어보세요.</p></article>
+<article><h3>9분 · 두 활동을 동시에</h3><p><b>보충</b>　색종이를 반으로 두 번 접고, 펼친 뒤 네 부분의 크기를 겹쳐 비교해요.</p><p><b>심화</b>　같은 정사각형을 서로 다른 두 방법으로 4등분하고, 한 부분이 왜 1/4인지 설명해요.</p></article>
+<article><h3>3분 · 이해 확인</h3><p>“네 조각이면 언제나 한 조각이 1/4일까?”라는 질문에 ‘크기가 같아야 한다’는 조건이 나오는지 살펴보세요.</p></article></div>
+<div id="out"></div>
+</section></main>
+<footer>입력과 초안은 현재 화면에서만 유지됩니다. AI가 만든 수학 내용과 난이도는 수업 전 확인해 주세요.</footer>
 </div>
-
 <script>
 const $ = (id) => document.getElementById(id);
-
-fetch("/api/meta").then(r => r.json()).then(m => {
-  $("title").textContent = m.제목 || "남을 위한 AI";
-  $("desc").textContent = m.설명 || "";
-  $("q").placeholder = m.입력안내 || "";
-  $("go").textContent = m.버튼 || "물어보기";
-  document.title = m.제목 || document.title;
-}).catch(() => {});
-
-function 보여주기(상태, 내용) {
-  const cls = 상태 === "물음" ? "card ask" : (상태 === "오류" ? "card err" : "card");
-  const tag = 상태 === "물음" ? "먼저 확인할 것" : (상태 === "오류" ? "실패" : "답");
-  $("out").innerHTML =
-    '<div class="' + cls + '"><div class="tag">' + tag + '</div>' +
-    '<div class="body"></div></div>';
-  $("out").querySelector(".body").textContent = 내용;
+const ids=['grade','unit','goal','q','time','materials','note'];
+const read=()=>Object.fromEntries(ids.map(k=>[k,$(k).value.trim()]));
+const labels={explain:'보충 설명',practice:'함께 연습하기',extend:'먼저 끝낸 학생의 활동',check:'이해 확인'};
+let plan=null,source='',busy=false;
+fetch('/api/meta').then(r=>r.json()).then(m=>{
+  if(m.제목) $('title').textContent=m.제목;
+  if(m.설명) $('desc').textContent=m.설명;
+}).catch(()=>{});
+function changed(){
+  $('question').textContent='';
+  ids.forEach(k=>$(k).removeAttribute('aria-invalid'));
+  const stale=plan && source!==JSON.stringify(read());
+  $('status').textContent=stale?'수업 조건이 바뀌었어요. 새 수업안을 만들면 변경 사항이 반영됩니다.':'';
+  document.querySelectorAll('article button').forEach(b=>b.disabled=!!stale);
 }
-
-async function 물어보기() {
-  const 입력 = $("q").value.trim();
-  if (!입력) { $("q").focus(); return; }
-  $("go").disabled = true;
-  보여주기("답", "생각하는 중…");
+$('form').oninput=changed;
+$('sample').onclick=()=>{
+  if(ids.slice(1).some(k=>$(k).value)&&!confirm('입력한 내용을 분수 예시로 바꿀까요?'))return;
+  const sample=['3','분수','전체를 똑같이 나눈 네 부분 중 하나를 1/4로 설명한다.','크기가 다른 네 조각도 각각 1/4이라고 생각했어요.','15','색종이와 연필',''];
+  ids.forEach((k,i)=>$(k).value=sample[i]);changed();$('go').focus();
+};
+function draw(times){
+  $('empty').hidden=true;$('out').replaceChildren();
+  $('total').textContent=$('grade').value+'학년 · '+$('time').value+'분';
+  Object.entries(labels).forEach(([k,title],i)=>{
+    const a=document.createElement('article');
+    a.innerHTML='<div class="row"><h3></h3><small></small></div><p></p><details><summary>이 부분 수정</summary><textarea rows="2" maxlength="300" placeholder="예) 숫자를 더 작게 바꿔 주세요"></textarea><button>수정 반영</button></details>';
+    a.querySelector('h3').textContent=title;
+    a.querySelector('small').textContent=([times[0],times[1],times[1],times[2]][i])+'분'+(i===1||i===2?' · 동시':'');
+    a.querySelector('p').textContent=plan[k];
+    const box=a.querySelector('textarea');box.setAttribute('aria-label',title+' 수정 요청');
+    a.querySelector('button').onclick=()=>{if(box.value.trim()) 물어보기(k,a,box);else box.focus()};
+    $('out').append(a);
+  });
+}
+async function 물어보기(target,a,box){
+  if(busy)return;
+  const 입력=read();
+  if(target&&source!==JSON.stringify(입력))return changed();
+  busy=true;changed();
+  const controls=document.querySelectorAll('input,textarea,button,select');
+  controls.forEach(el=>el.disabled=true);
+  const info=target?$('status'):$('question');
+  info.textContent=target?'선택한 부분을 수정하고 있어요…':'수업 조건을 확인하고 있어요…';
+  let focus;
   try {
     const r = await fetch("/api/ask", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ 입력 }),
+      body: JSON.stringify({입력,...(target?{target,plan,change:box.value.trim()}:{})}),
+      signal:AbortSignal.timeout(65000)
     });
-    const d = await r.json();
-    보여주기(d.상태 || "답", d.내용 || "답을 받지 못했습니다.");
-  } catch {
-    보여주기("오류", "연결에 실패했습니다. 잠시 뒤 다시 시도해 주세요.");
-  } finally {
-    $("go").disabled = false;
+    const d=await r.json();
+    if(d.상태==='물음'&&ids.includes(d.field)){
+      info.textContent=d.내용;focus=$(d.field);focus.setAttribute('aria-invalid','true');
+      focus.setAttribute('aria-describedby','question');
+    }else if(!r.ok||!d.patch){
+      info.textContent=d.내용||'응답을 확인할 수 없어요. 다시 시도해 주세요.';
+    }else if(target){
+      plan[target]=d.patch[target];a.querySelector('p').textContent=plan[target];
+      box.value='';a.querySelector('details').open=false;
+      info.textContent=labels[target]+' 부분을 수정했어요.';focus=a.querySelector('summary');
+    }else{
+      source=JSON.stringify(입력);plan=d.patch;info.textContent='';$('status').textContent='';
+      draw(d.times);focus=$('result');
+    }
+  }catch{info.textContent='연결이 지연되거나 끊겼어요. 다시 시도해 주세요.'}
+  finally{
+    busy=false;controls.forEach(el=>el.disabled=false);
+    if(plan&&source!==JSON.stringify(read()))document.querySelectorAll('article button').forEach(b=>b.disabled=true);
+    focus?.focus();
   }
 }
-
-$("go").addEventListener("click", 물어보기);
-$("q").addEventListener("keydown", (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") 물어보기();
-});
+$('form').onsubmit=e=>{e.preventDefault();물어보기()};
+$('q').onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')물어보기()};
 </script>
 </body>
 </html>
